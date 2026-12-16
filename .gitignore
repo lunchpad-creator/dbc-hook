@@ -1,0 +1,11 @@
+.anchor
+.DS_Store
+.env
+keys
+node_modules
+target
+test-ledger
+**/*.rs.bk
+.localnet
+# Meteora's programs, downloaded by `npm run fixtures`
+tests/fixtures/*.so

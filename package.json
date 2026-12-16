@@ -1,0 +1,34 @@
+{
+  "name": "hook-market-hours",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "fixtures": "./scripts/fixtures.sh",
+    "build": "cargo-build-sbf --arch v0 && mkdir -p target/idl target/types && anchor idl build -p market-hours-hook -o target/idl/market_hours_hook.json -t target/types/market_hours_hook.ts",
+    "test": "cargo test --lib -q && tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "setup": "tsx scripts/setup.ts",
+    "launch": "tsx scripts/launch.ts",
+    "build:localnet": "cargo-build-sbf --arch v0 --features localnet --sbf-out-dir target/localnet",
+    "localnet": "npm run build:localnet && ./scripts/localnet.sh",
+    "localnet:setup": "tsx scripts/localnet-setup.ts",
+    "localnet:clock": "tsx scripts/localnet-clock.ts"
+  },
+  "dependencies": {
+    "@anchor-lang/core": "^1.2.2",
+    "@meteora-ag/dynamic-bonding-curve-sdk": "^2.0.1",
+    "@solana/spl-token": "^0.4.15",
+    "@solana/web3.js": "^1.99.0",
+    "bn.js": "^5.2.5",
+    "dotenv": "^18.0.10"
+  },
+  "devDependencies": {
+    "@solana/kit": "^8.6.0",
+    "@types/bn.js": "^5.2.0",
+    "@types/node": "^26.6.12",
+    "litesvm": "^1.6.4",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}
