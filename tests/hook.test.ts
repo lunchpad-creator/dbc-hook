@@ -246,7 +246,7 @@ test("the launchpad and creator can claim fees after hours", async () => {
 test("after the curve completes the hook is gone and the token moves at any hour", async () => {
   const env = await setup();
   const token = await env.launch();
-  env.setTime("2026-12-10T12:30:00-05:00"); // the anti-sniper fee has run out
+  env.setTime("2026-12-10T12:30:00-05:00"); // mid-afternoon, well into the shift
   await env.swap(token.pool, false, sol(100), SwapMode.PartialFill);
   assert.equal(await env.dbc.state.getPoolQuoteTokenCurveProgress(token.pool), 1);
   // It quits at exactly 55 SOL raised; the rest of the 100 SOL buy is left unspent.
@@ -262,7 +262,7 @@ test("after the curve completes the hook is gone and the token moves at any hour
 test("a trade pays 2.5%: 0.5% to Meteora, 1.24% to the platform, 0.76% to the creator", async () => {
   const env = await setup();
   const token = await env.launch();
-  env.setTime("2026-12-10T12:30:00-05:00"); // the anti-sniper fee has run out
+  env.setTime("2026-12-10T12:30:00-05:00"); // mid-afternoon, well into the shift
   const fees = async () => {
     const { poolState } = (await env.dbc.state.getPool(token.pool))!;
     return [poolState.protocolQuoteFee, poolState.partnerQuoteFee, poolState.creatorQuoteFee].map((fee) => Number(fee.toString()));
@@ -278,4 +278,17 @@ test("a trade pays 2.5%: 0.5% to Meteora, 1.24% to the platform, 0.76% to the cr
   assert.ok(Math.abs(protocol / total - 0.2) < 0.001, `Meteora's share ${protocol / total}`);
   assert.ok(Math.abs(partner / total - 0.8 * 0.62) < 0.001, `platform's share ${partner / total}`);
   assert.ok(Math.abs(creator / total - 0.8 * 0.38) < 0.001, `creator's share ${creator / total}`);
+});
+
+test("there's no sniper tax: a buy seconds after launch pays the same 2.5%", async () => {
+  const env = await setup();
+  const token = await env.launch();
+  const totalFee = async () => {
+    const { poolState } = (await env.dbc.state.getPool(token.pool))!;
+    return Number(poolState.protocolQuoteFee.add(poolState.partnerQuoteFee).add(poolState.creatorQuoteFee).toString());
+  };
+  const before = await totalFee();
+  await env.swap(token.pool, false, sol(1)); // same second as the launch
+  const fee = (await totalFee()) - before;
+  assert.ok(fee >= 0.025 * LAMPORTS_PER_SOL && fee < 0.026 * LAMPORTS_PER_SOL, `fee on a 1 SOL buy: ${fee / LAMPORTS_PER_SOL} SOL`);
 });

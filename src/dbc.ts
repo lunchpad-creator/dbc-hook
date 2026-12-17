@@ -40,16 +40,16 @@ export function launchConfig({ thresholdSol = 55 } = {}) {
       leftover: 0,
     },
     fee: {
-      // Anti-sniper: 50% falling to the normal 2.5% over 10 minutes.
+      // A flat 2.5% from the first trade: no anti-sniper fee.
       baseFeeParams: {
-        baseFeeMode: BaseFeeMode.FeeSchedulerExponential,
-        feeSchedulerParam: { startingFeeBps: 5_000, endingFeeBps: TRADING_FEE_BPS, numberOfPeriod: 60, totalDuration: 600 },
+        baseFeeMode: BaseFeeMode.FeeSchedulerLinear,
+        feeSchedulerParam: { startingFeeBps: TRADING_FEE_BPS, endingFeeBps: TRADING_FEE_BPS, numberOfPeriod: 0, totalDuration: 0 },
       },
       dynamicFeeEnabled: true,
       collectFeeMode: CollectFeeMode.QuoteToken,
       creatorTradingFeePercentage: CREATOR_SHARE_PERCENT, // of what's left after Meteora's 20%; the platform gets the rest
       poolCreationFee: 0,
-      enableFirstSwapWithMinFee: true, // the creator's bundled buy skips the anti-sniper fee
+      enableFirstSwapWithMinFee: true, // the creator's bundled buy pays the base fee (the same 2.5%, now the fee is flat)
     },
     migration: {
       migrationOption: MigrationOption.MET_DAMM_V2,
